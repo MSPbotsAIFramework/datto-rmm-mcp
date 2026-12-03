@@ -1,6 +1,6 @@
 # PRD-22489 · Code review
 
-Status: frozen @ cd42e20
+Status: frozen @ __SHA__
 
 ## Round 1 · 2026-11-26 · reviewed cd42e20 (base 34eb533)
 
@@ -17,3 +17,15 @@ Verdict: approved
 - Tests follow the changes (tools/list snapshot, 12 new job tests); re-ran on the branch: pytest 67 passed, ruff clean.
 - README `## MSPbots Connector` section not touched by this ticket; no Chinese text in the repo.
 - Manual INT cases TC-DATTO-114..117 stay untested (need sandbox, lab agent, owl probe config): environment asks of this ticket, not a code defect.
+
+## Round 2 · 2026-12-03 · reviewed 49c70c5 (base 08638f1)
+
+Verdict: approved
+
+### Findings
+No new findings. Round 1 suggestions stay open as suggestions.
+
+### Checks
+- Range cd42e20...49c70c5 contains no code change: `git diff cd42e20 49c70c5 -- . ':!docs'` is empty; the only change since the last approved commit is one added note line in `docs/tickets/PRD-22489.md` (redo after INT test block).
+- Code on the branch is identical to main @ 08638f1 (already merged); round 1 checks still hold.
+- TC-DATTO-114..117 stay not run: environment asks of this ticket, not a code defect.
