@@ -1,6 +1,6 @@
 # PRD-22489 · Code review
 
-Status: frozen @ __SHA__
+Status: frozen @ 49c70c5
 
 ## Round 1 · 2026-11-26 · reviewed cd42e20 (base 34eb533)
 
