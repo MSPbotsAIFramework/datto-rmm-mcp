@@ -1,6 +1,6 @@
 # PRD-22489 · Code review
 
-Status: frozen @ 49c70c5
+Status: frozen @ d13d430
 
 ## Round 1 · 2026-11-26 · reviewed cd42e20 (base 34eb533)
 
@@ -29,3 +29,15 @@ No new findings. Round 1 suggestions stay open as suggestions.
 - Range cd42e20...49c70c5 contains no code change: `git diff cd42e20 49c70c5 -- . ':!docs'` is empty; the only change since the last approved commit is one added note line in `docs/tickets/PRD-22489.md` (redo after INT test block).
 - Code on the branch is identical to main @ 08638f1 (already merged); round 1 checks still hold.
 - TC-DATTO-114..117 stay not run: environment asks of this ticket, not a code defect.
+
+## Round 3 · 2026-12-03 · reviewed d13d430 (base 3e69c5a)
+
+Verdict: approved
+
+### Findings
+No new findings. Round 1 suggestions stay open as suggestions.
+
+### Checks
+- Range 49c70c5...d13d430 contains no code change: the only change is one added note line in `docs/tickets/PRD-22489.md` (second redo after PM sign-off return).
+- Code on the branch is identical to main @ 3e69c5a (already merged); round 1 checks still hold (pytest 67 passed, re-run by the dev leg on this commit).
+- TC-DATTO-114..117 stay not run: environment asks of this ticket (Datto RMM sandbox, lab agent, test OU, owl probe settings), not a code defect.
