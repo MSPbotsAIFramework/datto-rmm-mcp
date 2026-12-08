@@ -13,7 +13,7 @@
    "tests/test_jobs.py::test_run_component_sends_job_name_and_variable_list_and_returns_job_uid"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_run_component_sends_job_name_and_variable_list_and_returns_job_uid PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_run_component_sends_job_name_and_variable_list_and_returns_job_uid PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-102",
@@ -29,7 +29,7 @@
    "tests/test_jobs.py::test_run_component_without_confirm_makes_no_request"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_run_component_without_confirm_makes_no_request PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_run_component_without_confirm_makes_no_request PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-103",
@@ -45,7 +45,7 @@
    "tests/test_jobs.py::test_run_component_without_variables_omits_them_and_defaults_job_name"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_run_component_without_variables_omits_them_and_defaults_job_name PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_run_component_without_variables_omits_them_and_defaults_job_name PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-104",
@@ -61,7 +61,7 @@
    "tests/test_jobs.py::test_get_components_max_results_one_returns_one_component_with_variables"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_get_components_max_results_one_returns_one_component_with_variables PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_get_components_max_results_one_returns_one_component_with_variables PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-105",
@@ -77,7 +77,7 @@
    "tests/test_jobs.py::test_job_result_success_includes_stdout_and_stderr"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_job_result_success_includes_stdout_and_stderr PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_job_result_success_includes_stdout_and_stderr PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-106",
@@ -93,7 +93,7 @@
    "tests/test_jobs.py::test_job_result_running_does_not_fetch_streams"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_job_result_running_does_not_fetch_streams PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_job_result_running_does_not_fetch_streams PASSED (2 params); full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-107",
@@ -109,7 +109,7 @@
    "tests/test_tools.py::test_tools_list_snapshot"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_tools.py::test_tools_list_snapshot PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_tools.py::test_tools_list_snapshot PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions). Live check on local server (uv run python -m datto_rmm_mcp, 127.0.0.1:18489, placeholder X-Datto-* headers): tools/list returned 7 tools incl. dattormm_get_job_result with required [job_uid, device_uid] and readOnlyHint=true (/home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/smoke.json)."
  },
  {
   "id": "TC-DATTO-108",
@@ -125,7 +125,7 @@
    "tests/test_jobs.py::test_job_result_failure_is_failed_with_stderr"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_job_result_failure_is_failed_with_stderr PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_job_result_failure_is_failed_with_stderr PASSED (2 params); full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-109",
@@ -141,7 +141,7 @@
    "tests/test_jobs.py::test_job_result_unknown_status_is_never_success"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_job_result_unknown_status_is_never_success PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_job_result_unknown_status_is_never_success PASSED (2 params); full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-110",
@@ -157,7 +157,7 @@
    "tests/test_jobs.py::test_job_result_unknown_job_returns_not_found"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_job_result_unknown_job_returns_not_found PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_job_result_unknown_job_returns_not_found PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-111",
@@ -173,7 +173,7 @@
    "tests/test_jobs.py::test_job_result_truncates_long_stdout_to_tail"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_job_result_truncates_long_stdout_to_tail PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_job_result_truncates_long_stdout_to_tail PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-112",
@@ -189,7 +189,7 @@
    "tests/test_jobs.py::test_probe_call_reads_one_component_and_maps_401_to_unauthorized"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_jobs.py::test_probe_call_reads_one_component_and_maps_401_to_unauthorized PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_jobs.py::test_probe_call_reads_one_component_and_maps_401_to_unauthorized PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-113",
@@ -205,7 +205,7 @@
    "tests/test_isolation.py::test_job_result_uses_each_tenants_own_credentials"
   ],
   "result": "pass",
-  "evidence": "uv run pytest tests/test_isolation.py::test_job_result_uses_each_tenants_own_credentials PASSED at 9461c6b (full run: 67 passed, 0 failed)."
+  "evidence": "2026-12-08 dev selftest on dev/PRD-22489 @ 2e142a1 (code = main ff8bcda): uv run pytest -v -> tests/test_isolation.py::test_job_result_uses_each_tenants_own_credentials PASSED; full run 67 passed, 0 failed (log: /home/mspbots/.cache/mb-pipeline/_auto/scratch/PRD-22489/pytest.log; tdd.py final = 67 passed, diff baseline->final no regressions)."
  },
  {
   "id": "TC-DATTO-114",
@@ -215,7 +215,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "Datto RMM sandbox credentials in a test tenant; owl `health_tool` set for `datto-rmm`",
+  "data": "Datto RMM test account (MB-13007) connected in an INT test tenant; owl health_tool set for datto-rmm",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -223,9 +223,10 @@
   ],
   "expect": "it reports a pass that names one item read from Datto RMM; with a wrong API secret it reports that credentials were rejected.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM sandbox credentials in a test tenant; owl `health_tool` set for `datto-rmm`",
-  "data_needs": "Datto RMM sandbox credentials in a test tenant; owl `health_tool` set for `datto-rmm`",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM test account (MB-13007) connected in an INT test tenant; owl health_tool set for datto-rmm",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; owl health probe for datto-rmm (health_tool=dattormm_get_components, health_tool_args={\"max_results\":1}, health_enabled=true)",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent; Leo Yang (gateway owner) for the owl probe",
+  "evidence": "2026-12-08 dev selftest @ 2e142a1 (code ff8bcda): not run: needs a real vendor account connected on INT - data_ready false; the MB-13007 Datto RMM test account is not connected as datto-rmm in any INT tenant, owl health probe for datto-rmm not configured. Not a local check (needs live Datto API + INT tenant); left untested, not counted as pass."
  },
  {
   "id": "TC-DATTO-115",
@@ -235,7 +236,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "Datto RMM sandbox account on SOP 314 and an agent on the lab DC or a member server",
+  "data": "Datto RMM test account (MB-13007) connected on SOP 314's INT tenant; agent on MSPBOTS-ADTEST; a component with two input variables",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -243,9 +244,10 @@
   ],
   "expect": "it gets a job uid, reaches `completed`, and reads status plus stdout/stderr.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM sandbox account on SOP 314 and an agent on the lab DC or a member server",
-  "data_needs": "Datto RMM sandbox account on SOP 314 and an agent on the lab DC or a member server",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM test account (MB-13007) connected on SOP 314's INT tenant; agent on MSPBOTS-ADTEST; a component with two input variables",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; a test component with two input variables in that account (not confirmed)",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent",
+  "evidence": "2026-12-08 dev selftest @ 2e142a1 (code ff8bcda): not run: needs a real vendor account connected on INT - data_ready false; the MB-13007 Datto RMM test account is not connected as datto-rmm in any INT tenant. Not a local check (needs live Datto API + INT tenant); left untested, not counted as pass."
  },
  {
   "id": "TC-DATTO-116",
@@ -255,7 +257,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "same sandbox plus a component that exits non-zero",
+  "data": "same connected test account plus a component that exits non-zero",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -263,9 +265,10 @@
   ],
   "expect": "`outcome` is `failed` and stderr is in the result.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); same sandbox plus a component that exits non-zero",
-  "data_needs": "same sandbox plus a component that exits non-zero",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); same connected test account plus a component that exits non-zero",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; a test component that exits non-zero (not confirmed)",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent",
+  "evidence": "2026-12-08 dev selftest @ 2e142a1 (code ff8bcda): not run: needs a real vendor account connected on INT - data_ready false; the MB-13007 Datto RMM test account is not connected as datto-rmm in any INT tenant. Not a local check (needs live Datto API + INT tenant); left untested, not counted as pass."
  },
  {
   "id": "TC-DATTO-117",
@@ -275,7 +278,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "Full lab: sandbox account, agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
+  "data": "Full lab: connected test account (MB-13007), agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -283,8 +286,9 @@
   ],
   "expect": "one made-up user exists in the test OU, synced to 2qmxyw, with the job result read by the agent and no live system touched.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Full lab: sandbox account, agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
-  "data_needs": "Full lab: sandbox account, agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Full lab: connected test account (MB-13007), agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; test OU, limited service account and delta-sync permission in adtest.mspbots.local (not confirmed); Alyssa Villaruel runs SOP 314",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent; MB-12700 lab owner for the OU and service account; Alyssa Villaruel (tester)",
+  "evidence": "2026-12-08 dev selftest @ 2e142a1 (code ff8bcda): not run: needs a real vendor account connected on INT - data_ready false; the MB-13007 Datto RMM test account is not connected as datto-rmm in any INT tenant, lab test OU / service account / delta-sync not confirmed. Not a local check (needs live Datto API + INT tenant); left untested, not counted as pass."
  }
 ]
