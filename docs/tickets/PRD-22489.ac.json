@@ -215,7 +215,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "Datto RMM sandbox credentials in a test tenant; owl `health_tool` set for `datto-rmm`",
+  "data": "Datto RMM test account (MB-13007) connected in an INT test tenant; owl health_tool set for datto-rmm",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -223,9 +223,9 @@
   ],
   "expect": "it reports a pass that names one item read from Datto RMM; with a wrong API secret it reports that credentials were rejected.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM sandbox credentials in a test tenant; owl `health_tool` set for `datto-rmm`",
-  "data_needs": "Datto RMM sandbox credentials in a test tenant; owl `health_tool` set for `datto-rmm`",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM test account (MB-13007) connected in an INT test tenant; owl health_tool set for datto-rmm",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; owl health probe for datto-rmm (health_tool=dattormm_get_components, health_tool_args={\"max_results\":1}, health_enabled=true)",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent; Leo Yang (gateway owner) for the owl probe"
  },
  {
   "id": "TC-DATTO-115",
@@ -235,7 +235,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "Datto RMM sandbox account on SOP 314 and an agent on the lab DC or a member server",
+  "data": "Datto RMM test account (MB-13007) connected on SOP 314's INT tenant; agent on MSPBOTS-ADTEST; a component with two input variables",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -243,9 +243,9 @@
   ],
   "expect": "it gets a job uid, reaches `completed`, and reads status plus stdout/stderr.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM sandbox account on SOP 314 and an agent on the lab DC or a member server",
-  "data_needs": "Datto RMM sandbox account on SOP 314 and an agent on the lab DC or a member server",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Datto RMM test account (MB-13007) connected on SOP 314's INT tenant; agent on MSPBOTS-ADTEST; a component with two input variables",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; a test component with two input variables in that account (not confirmed)",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent"
  },
  {
   "id": "TC-DATTO-116",
@@ -255,7 +255,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "same sandbox plus a component that exits non-zero",
+  "data": "same connected test account plus a component that exits non-zero",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -263,9 +263,9 @@
   ],
   "expect": "`outcome` is `failed` and stderr is in the result.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); same sandbox plus a component that exits non-zero",
-  "data_needs": "same sandbox plus a component that exits non-zero",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); same connected test account plus a component that exits non-zero",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; a test component that exits non-zero (not confirmed)",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent"
  },
  {
   "id": "TC-DATTO-117",
@@ -275,7 +275,7 @@
   "type": "manual",
   "source": "design",
   "priority": "P1",
-  "data": "Full lab: sandbox account, agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
+  "data": "Full lab: connected test account (MB-13007), agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
   "data_ready": false,
   "steps": [
    "On INT, in the test tenant connected to the Datto RMM sandbox, perform the action stated in the case via the agent on SOP 314 or the connector page",
@@ -283,8 +283,8 @@
   ],
   "expect": "one made-up user exists in the test OU, synced to 2qmxyw, with the job result read by the agent and no live system touched.",
   "result": "untested",
-  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Full lab: sandbox account, agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
-  "data_needs": "Full lab: sandbox account, agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
-  "data_from": "Datto RMM account owner (Mandy to name) and the MB-12700 lab owner"
+  "precond": "as user:dev01.mbagent@mspbots.ai in tenant mspbots (see references/test-resources.md); Full lab: connected test account (MB-13007), agent on MSPBOTS-ADTEST, test OU, limited service account, delta-sync permission",
+  "data_needs": "the Datto RMM test account from MB-13007 (API access on, site MSPbots-ADLab, agent online on MSPBOTS-ADTEST, per Muhammad Yasin 2026-12-08; expires 2026-12-18) connected as the datto-rmm connector in an INT tenant - on 2026-12-08 neither INT tenant (2qmxyw, mspbots.ai) lists datto-rmm in GET /api/integrations/credentials; test OU, limited service account and delta-sync permission in adtest.mspbots.local (not confirmed); Alyssa Villaruel runs SOP 314",
+  "data_from": "Tom Lan / Leo Yang / Cavin Lang (hold the API URL, key and secret in PasswordBoss) to connect it on INT; Muhammad Yasin (MB-13007) for the account and lab agent; MB-12700 lab owner for the OU and service account; Alyssa Villaruel (tester)"
  }
 ]
