@@ -155,9 +155,10 @@ def create_mcp_server(settings: Settings) -> FastMCP:
     def client_factory() -> DattoClient | None:
         return get_client_from_context(settings)
 
-    from .tools import alerts, components, devices, jobs
+    from .tools import alerts, components, details, devices, jobs
 
     devices.register(mcp, client_factory)
+    details.register(mcp, client_factory)
     components.register(mcp, client_factory)
     jobs.register(mcp, client_factory)
     alerts.register(mcp, client_factory)

@@ -18,6 +18,10 @@ from datto_rmm_mcp.server import create_mcp_server
 
 # name -> (required params, expected annotation hint set to True)
 EXPECTED_TOOLS = {
+    "dattormm_get_device": ({"device_uid"}, {"readOnlyHint","idempotentHint"}),
+    "dattormm_get_device_by_id": ({"device_id"}, {"readOnlyHint","idempotentHint"}),
+    "dattormm_get_alert": ({"alert_uid"}, {"readOnlyHint","idempotentHint"}),
+    "dattormm_get_site_devices": ({"site_uid"}, {"readOnlyHint","idempotentHint"}),
     "dattormm_get_devices": (set(), {"readOnlyHint"}),
     "dattormm_get_components": (set(), {"readOnlyHint"}),
     "dattormm_run_component": ({"device_uid", "component_uid"}, {"destructiveHint"}),

@@ -117,10 +117,18 @@ class DattoClient:
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
         except httpx.RequestError as e:
-            raise DattoError(0, f"{e or type(e).__name__} (token exchange)") from e
+            raise DattoError(0, "Datto token exchange failed") from e
 
         if resp.status_code >= 400:
-            raise DattoError(resp.status_code, self._extract_error(resp))
+            # OAuth may return HTTP 400 for rejected credentials. Never echo the response.
+            try:
+                detail = resp.json()
+            except ValueError:
+                detail = None
+            reason = detail.get("error") if isinstance(detail, dict) else None
+            if resp.status_code == 400 and reason in ("invalid_grant", "invalid_client"):
+                raise DattoError(401, "Datto token exchange rejected the connection")
+            raise DattoError(resp.status_code, f"Datto token exchange failed (HTTP {resp.status_code})")
         body = self._parse_body(resp)
         token = (body or {}).get("access_token") if isinstance(body, dict) else None
         if not token:
