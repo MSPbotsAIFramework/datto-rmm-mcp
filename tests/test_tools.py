@@ -41,7 +41,7 @@ async def test_tools_list_snapshot():
     generated = {o["name"] for o in OPS}
     names = {t.name for t in tools}
     assert names - generated == set(EXPECTED_TOOLS), f"unexpected tool set: {names - generated}"
-    assert names & generated == {o["name"] for o in OPS if o["cls"] == "read"}  # gated need a grant gate
+    assert not (names & generated)  # generated tools are default-off (need check_grant)
     names -= generated
     tools = [t for t in tools if t.name not in generated]
 
