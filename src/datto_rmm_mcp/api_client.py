@@ -164,7 +164,28 @@ class DattoClient:
     async def post(self, path: str, json_body: Any = None) -> Any:
         return await self._request("POST", path, json_body=json_body)
 
-    async def _request(self, method: str, path: str, params: dict | None = None, json_body: Any = None) -> Any:
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict | None = None,
+        json_body: Any = None,
+        form_body: dict | None = None,
+        content: str | None = None,
+        content_type: str | None = None,
+        multipart_body: dict | None = None,
+    ) -> Any:
+        """Generic call for spec-generated tools (`path` is the OpenAPI path, e.g. /v2/site -> /api/v2/site).
+        Only GET is retried; writes are sent once so a 5xx can never duplicate a change."""
+        return await self._request(
+            method, f"/api{path}", params=params, json_body=json_body,
+            retries=_MAX_RETRIES if method == "GET" else 0,
+        )
+
+    async def _request(
+        self, method: str, path: str, params: dict | None = None, json_body: Any = None, retries: int = _MAX_RETRIES
+    ) -> Any:
         token = await self._ensure_token()
         url = f"{self._base_url}{path}"
         params = self._clean_params(params)
@@ -174,18 +195,18 @@ class DattoClient:
             headers["Content-Type"] = "application/json"
 
         last_exc: Exception | None = None
-        for attempt in range(_MAX_RETRIES + 1):
+        for attempt in range(retries + 1):
             try:
                 async with self._http() as client:
                     resp = await client.request(method, url, headers=headers, params=params, json=json_body)
             except httpx.RequestError as e:
                 last_exc = e
-                if attempt < _MAX_RETRIES:
+                if attempt < retries:
                     await asyncio.sleep(min(2**attempt, _MAX_BACKOFF_SECONDS))
                     continue
                 raise DattoError(0, f"{e or type(e).__name__} (url={url})") from e
 
-            if resp.status_code in _RETRYABLE_STATUS and attempt < _MAX_RETRIES:
+            if resp.status_code in _RETRYABLE_STATUS and attempt < retries:
                 delay = self._retry_delay(resp, attempt)
                 await asyncio.sleep(delay)
                 continue
