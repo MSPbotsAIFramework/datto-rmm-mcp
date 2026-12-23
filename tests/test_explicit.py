@@ -16,7 +16,7 @@ from datto_rmm_mcp.tools.generated_ops import OPS
 
 OPEN = {explicit.HEADER: "1"}
 AUTH = {"X-Datto-Api-Key": "k", "X-Datto-Api-Secret": "s", "X-Datto-Api-Url": "https://x.example"}
-NEW_READ = {op["name"] for op in OPS if op["cls"] == "read"}
+NEW_READ = {op["name"] for op in OPS if op["cls"] in SERVED}
 
 
 def _before_names():
@@ -66,8 +66,8 @@ def tools(result):
     return {t["name"]: t for t in result["tools"]}
 
 
-def test_served_is_read_only():
-    assert SERVED == ("read",)
+def test_served_classes():
+    assert SERVED == ("read", "restricted_read", "write", "high_risk")
 
 
 def test_listing_without_the_header_is_unchanged(rpc):
@@ -95,11 +95,17 @@ def test_a_new_tool_is_refused_without_the_header(rpc):
 
 
 @pytest.mark.parametrize("cls", ["write", "high_risk", "restricted_read"])
-def test_the_header_does_not_open_writes_or_restricted_reads(rpc, cls):
-    names = [op["name"] for op in OPS if op["cls"] == cls]
+def test_the_header_opens_writes_and_restricted_reads_and_nothing_else_does(rpc, cls):
+    names = {op["name"] for op in OPS if op["cls"] == cls}
     assert names
+    assert not names & set(tools(rpc("tools/list")))
     listed = tools(rpc("tools/list", headers=OPEN))
-    assert not set(names) & set(listed)
-    for name in names:
-        assert rpc("tools/call", {"name": name, "arguments": {"confirm": True}}, OPEN)["isError"]
-    assert not rpc.sent
+    assert names <= set(listed)
+    for n in names:
+        assert listed[n]["_meta"][explicit.MARK] is True
+        assert "confirm" not in listed[n]["inputSchema"].get("properties", {})
+    for name in names:  # without the header the answer is the same as for a tool that does not exist
+        res = rpc("tools/call", {"name": name, "arguments": {}})
+        unknown = rpc("tools/call", {"name": "dattormm_nonexistent", "arguments": {}})
+        assert res["isError"] and res["content"][0]["text"].split(":")[0] == unknown["content"][0]["text"].split(":")[0]
+    assert not [r for r in rpc.sent if "/api/" in r.url.path]

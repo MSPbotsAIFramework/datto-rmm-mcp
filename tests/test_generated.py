@@ -18,6 +18,7 @@ except ImportError:  # standalone fastmcp>=2 (async registry accessors)
 from datto_rmm_mcp.tools import generated as G
 from datto_rmm_mcp.tools.generated_ops import OPS
 from datto_rmm_mcp.api_client import DattoClient
+from datto_rmm_mcp.tools.generated_notes import NEVER_SERVED
 
 class _Calls(list):
     @property
@@ -95,7 +96,7 @@ def _no_sleep(monkeypatch):
 FACTORY = (lambda: DattoClient('k', 's', 'https://x.example'))
 EXTRA = [('POST', '/auth/oauth/token', {'access_token': 'T', 'expires_in': 3600})]  # auth/token calls a vendor client makes before each request
 EXPECT = (lambda p: '/api' + p)
-BY = {o["name"]: o for o in OPS}
+BY = {o["name"]: o for o in OPS if o["name"] not in NEVER_SERVED}  # reset_api_keys is never registered
 
 
 def _val(p):
@@ -118,8 +119,6 @@ def _args(op):
     a = {p["py"]: _val(p) for p in op["params"]}
     if op["body"]:
         a["body"] = _body(op)
-    if op["cls"] in ("write", "high_risk"):
-        a["confirm"] = True
     return a
 
 
@@ -168,7 +167,7 @@ async def test_tool(name):
     app = _app()
     with respx.mock(assert_all_called=True) as mock:
         route = mock.route(method=op["method"], path=_expected_path(op)).mock(
-            return_value=httpx.Response(200, json={"a": [1], "b": None, "c": "", "d": {}}))
+            return_value=httpx.Response(200, json={"a": [1], "b": None, "c": "", "d": {}, **({"uid": "S1"} if name == "dattormm_create" else {})}))
         out = _text(await app.call_tool(name, _args(op)))
         req = route.calls.last.request
     assert req.method == op["method"]
@@ -206,7 +205,7 @@ async def test_tool(name):
             assert req.content == b.encode()
     else:
         assert not req.content
-    assert json.loads(out) == {"a": [1]}  # nulls / empty values trimmed
+    assert json.loads(out) == {"a": [1], **({"uid": "S1"} if name == "dattormm_create" else {})}  # nulls / empty values trimmed
 
 
 @pytest.mark.asyncio
@@ -226,10 +225,7 @@ async def test_gating_and_meta(name):
         route = mock.route().mock(return_value=httpx.Response(200, json={}))
         assert "unauthorized" in _text(await app.call_tool(name, _args(op)))
         app2 = _app(grant=lambda n: n == name)
-        if op["cls"] in ("write", "high_risk"):
-            a = _args(op)
-            a["confirm"] = False
-            assert "invalid_argument" in _text(await app2.call_tool(name, a))
+        assert "confirm" not in _args(op)
         # grant for a different tool must not unlock this one
         app3 = _app(grant=lambda n: n != name)
         assert "unauthorized" in _text(await app3.call_tool(name, _args(op)))
@@ -247,7 +243,8 @@ async def test_error_envelope(name):
                 return_value=httpx.Response(status, json={"message": "boom"}))
             data = json.loads(_text(await app.call_tool(name, _args(op))))
         assert data["error"]["code"] == code and data["error"]["http_status"] == status
-        assert data["error"]["retryable"] is (status != 404 and (op["method"] == "GET" or False) and op["cls"] not in ("write", "high_risk"))
+        write = op["cls"] in ("write", "high_risk")
+        assert data["error"]["retryable"] is (status == 429 or (status == 500 and not write))
 
 
 @pytest.mark.asyncio
@@ -276,7 +273,7 @@ async def test_network_error_returns_envelope(monkeypatch, exc_cls):
 async def test_registry_complete_and_unique():
     app = _app()
     names = await _names(app)
-    assert len(OPS) == len(BY)
+    assert len(OPS) == len(BY) + len(NEVER_SERVED)
     assert set(BY) <= set(names)
 
 

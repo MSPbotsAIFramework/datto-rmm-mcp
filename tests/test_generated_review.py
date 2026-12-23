@@ -27,8 +27,11 @@ def test_untested_tools_say_so():
     mcp = FastMCP("t")
     generated.register(mcp, lambda: None, check_grant=explicit.opened)
     tools = mcp._tool_manager.list_tools()
-    assert len(tools) == len(READS)
-    assert all(("not yet tested with a live account" in t.description) is generated.UNTESTED for t in tools)
+    assert len(tools) == len(OPS)
+    by = {op["name"]: op for op in OPS}
+    for t in tools:
+        said = "[not yet tested with a live account]" in t.description
+        assert said is (by[t.name]["cls"] != "read" or bool(generated.UNTESTED)), t.name
 
 
 def test_remote_session_link_and_user_defined_fields_are_dropped():
