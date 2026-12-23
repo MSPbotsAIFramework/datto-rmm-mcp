@@ -45,15 +45,24 @@ def _classify(status_code: int) -> tuple[str, bool]:
     return "invalid_argument", False
 
 
+# A write that failed this way never reached Datto; any other failure without an answer may have.
+_NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+
+
 class DattoError(Exception):
-    def __init__(self, status_code: int, message: str):
+    """``write`` marks a failed change: it is never reported as retryable. ``outcome_unknown`` means
+    Datto may have carried it out all the same."""
+
+    def __init__(self, status_code: int, message: str, *, write: bool = False, outcome_unknown: bool = False):
         self.status_code = status_code
         self.message = message
+        self.write = write
+        self.outcome_unknown = outcome_unknown
         super().__init__(f"Datto RMM API error {status_code}: {message}")
 
     def to_envelope(self) -> str:
         code, retryable = _classify(self.status_code)
-        return error_envelope(code, self.message, retryable)
+        return error_envelope(code, self.message, retryable and not self.write)
 
 
 def _normalize_base_url(api_url: str) -> str:
@@ -173,23 +182,34 @@ class DattoClient:
         if json_body is not None:
             headers["Content-Type"] = "application/json"
 
+        # A change is sent once. After a timeout or a 5xx Datto may already have run it, so sending it
+        # again could run a script twice (T-725).
+        write = method != "GET"
+        retries = 0 if write else _MAX_RETRIES
+
         last_exc: Exception | None = None
-        for attempt in range(_MAX_RETRIES + 1):
+        for attempt in range(retries + 1):
             try:
                 async with self._http() as client:
                     resp = await client.request(method, url, headers=headers, params=params, json=json_body)
             except httpx.RequestError as e:
                 last_exc = e
-                if attempt < _MAX_RETRIES:
+                if attempt < retries:
                     await asyncio.sleep(min(2**attempt, _MAX_BACKOFF_SECONDS))
                     continue
+                if write:
+                    raise self._write_error(0, sent=not isinstance(e, _NOT_SENT)) from e
                 raise DattoError(0, f"{e or type(e).__name__} (url={url})") from e
 
-            if resp.status_code in _RETRYABLE_STATUS and attempt < _MAX_RETRIES:
+            if resp.status_code in _RETRYABLE_STATUS and attempt < retries:
                 delay = self._retry_delay(resp, attempt)
                 await asyncio.sleep(delay)
                 continue
 
+            if write and resp.status_code >= 400:
+                if resp.status_code >= 500 or resp.status_code == 408:
+                    raise self._write_error(resp.status_code, sent=True)
+                raise DattoError(resp.status_code, self._extract_error(resp), write=True)
             self._raise_for_status(resp)
             return self._parse_body(resp)
 
@@ -198,6 +218,19 @@ class DattoClient:
         if last_exc:
             raise DattoError(0, f"{last_exc}") from last_exc
         raise DattoError(0, "request failed with no response")
+
+    @staticmethod
+    def _write_error(status_code: int, *, sent: bool) -> DattoError:
+        if not sent:
+            return DattoError(0, "Could not connect to Datto RMM. The request was not sent.", write=True)
+        what = f"Datto RMM answered HTTP {status_code}" if status_code else "Datto RMM did not answer"
+        return DattoError(
+            status_code,
+            f"Result unknown: {what}. The change may already have been carried out. "
+            "Check in Datto RMM first; do not run it again before that.",
+            write=True,
+            outcome_unknown=True,
+        )
 
     def _retry_delay(self, resp: httpx.Response, attempt: int) -> float:
         retry_after = resp.headers.get("Retry-After")

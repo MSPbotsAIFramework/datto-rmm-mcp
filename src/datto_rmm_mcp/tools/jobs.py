@@ -106,6 +106,8 @@ def register(mcp: FastMCP, client_factory: Callable[[], DattoClient | None]) -> 
                 result = {"job_uid": job["uid"], **result}
             return dump_json_capped(result)
         except DattoError as e:
+            if e.outcome_unknown:
+                e.message += f' Look for the job "{body["jobName"]}" on this device in Datto\'s job list.'
             return e.to_envelope()
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
