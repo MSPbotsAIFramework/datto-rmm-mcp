@@ -3,7 +3,8 @@
 Every generated tool (reads included) is shipped switched off: it carries
 _meta.requiresExplicitGrant=true and is listed and run only for requests that ask for it
 (explicit.py). Without a check_grant callable none is registered at all.
-Write and high_risk tools additionally need confirm=true. Responses are trimmed.
+Responses are trimmed. A write is sent once and never retried: a refusal (4xx) gives Datto's reason, a 429 says nothing was
+carried out and may be sent again, anything unclear says the change may already have happened.
 """
 import inspect
 import json
@@ -15,6 +16,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import explicit
+from .generated_notes import ADDITIVE, NEVER_SERVED, NOT_IDEMPOTENT, NOTES, OVERWRITES
 from .generated_ops import OPS
 from . import generated_ops as _gops
 
@@ -22,7 +24,9 @@ from . import generated_ops as _gops
 # passed to client.request(<kwarg>=value) when set.
 EXTRA_PARAM = getattr(_gops, "EXTRA_PARAM", None)
 # optional: response keys never returned, and whether no live account has called these tools yet
-DROP_FIELDS = frozenset(k.lower() for k in getattr(_gops, "DROP_FIELDS", ()))
+# Secrets that Datto returns in plain text (proxy password, new API keys) never leave, whichever tool brought them.
+_SECRET_KEYS = ("password", "apiAccessKey", "apiSecretKey")
+DROP_FIELDS = frozenset(k.lower() for k in (*getattr(_gops, "DROP_FIELDS", ()), *_SECRET_KEYS))
 UNTESTED = getattr(_gops, "UNTESTED", False)
 
 # Classes that are registered at all. The header that opens gated tools can be set by any caller (explicit.py), so it is
@@ -42,22 +46,32 @@ def error_envelope(code: str, message: str, retryable: bool = False, status: int
     return json.dumps({"error": err}, ensure_ascii=False)
 
 
-def slim(o: Any, depth: int = 0) -> Any:
+def _more_hint(params: frozenset = frozenset()) -> str:
+    """How to get the rest, naming only parameters the tool has."""
+    if {"max", "page"} <= params:
+        return "ask for max=50 or less and use page to read the next ones"
+    if {"size", "page"} <= params:
+        return "ask for size=50 or less and use page to read the next ones"
+    return "narrow the query to see them; this tool has no paging parameter"
+
+
+def slim(o: Any, depth: int = 0, hint: str | None = None) -> Any:
     """Drop DROP_FIELDS and empty values, cap long strings and lists so responses stay small."""
     if isinstance(o, dict):
         out = {}
+        masked = o.get("masked") is True  # a masked variable keeps its value hidden
         for k, v in o.items():
-            if str(k).lower() in DROP_FIELDS:
+            if str(k).lower() in DROP_FIELDS or (masked and str(k).lower() == "value"):
                 continue
-            v = slim(v, depth + 1)
+            v = slim(v, depth + 1, hint)
             if v is None or v == "" or v == [] or v == {}:
                 continue
             out[k] = v
         return out
     if isinstance(o, list):
-        items = [slim(v, depth + 1) for v in o[:MAX_ITEMS]]
+        items = [slim(v, depth + 1, hint) for v in o[:MAX_ITEMS]]
         if len(o) > MAX_ITEMS:
-            items.append({"_truncated": f"{len(o) - MAX_ITEMS} more items omitted"})
+            items.append({"_truncated": f"{len(o) - MAX_ITEMS} more items omitted; {hint or _more_hint()}"})
         return items
     if isinstance(o, str) and len(o) > MAX_STR:
         return o[:MAX_STR] + "…"
@@ -78,10 +92,11 @@ def _deep(prefix: str, v: Any, out: dict) -> None:
         out[prefix] = v
 
 
-def render(data: Any) -> str:
-    text = json.dumps(slim(data), ensure_ascii=False, separators=(",", ":"))
+def render(data: Any, params: frozenset = frozenset()) -> str:
+    text = json.dumps(slim(data, hint=_more_hint(params)), ensure_ascii=False, separators=(",", ":"))
     if len(text) > MAX_CHARS:
-        text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS]}, ensure_ascii=False)
+        text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS],
+                           "note": f"Cut at the size limit; {_more_hint(params)}."}, ensure_ascii=False)
     return text
 
 
@@ -89,10 +104,11 @@ def _ann(op):
     cls, m = op["cls"], op["method"]
     if cls in ("read", "restricted_read"):
         return ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
+    name = op["name"]
     return ToolAnnotations(
         readOnlyHint=False,
-        destructiveHint=m in ("DELETE", "PUT", "PATCH") or cls == "high_risk",
-        idempotentHint=m in ("PUT", "DELETE"),
+        destructiveHint=(m in ("DELETE", "PUT", "PATCH") or cls == "high_risk" or name in OVERWRITES) and name not in ADDITIVE,
+        idempotentHint=m in ("PUT", "DELETE") and name not in ADDITIVE and name not in NOT_IDEMPOTENT,
         openWorldHint=True,
     )
 
@@ -112,8 +128,7 @@ def _ptype(p):
 
 def _build_fn(op, client_factory, check_grant, guard=None):
     gated = True  # every generated tool is off by default (lead supplement 2026-12-22 11:45), reads included
-    confirm_needed = op["cls"] in ("write", "high_risk")
-    is_write = confirm_needed or op["method"] != "GET"  # writes (incl. GET-typed writes) are never marked retryable
+    is_write = op["cls"] in ("write", "high_risk") or op["method"] != "GET"  # writes (incl. GET-typed writes) are never marked retryable
     sig = []
     for p in op["params"]:
         desc = p["desc"] or p["wire"]
@@ -136,17 +151,11 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             sig.append(inspect.Parameter("body", inspect.Parameter.KEYWORD_ONLY, annotation=ann))
         else:
             sig.append(inspect.Parameter("body", inspect.Parameter.KEYWORD_ONLY, default=None, annotation=ann | None))
-    if confirm_needed:
-        sig.append(inspect.Parameter(
-            "confirm", inspect.Parameter.KEYWORD_ONLY, default=False,
-            annotation=Annotated[bool, Field(description="Must be true to execute this change")]))
     sig.sort(key=lambda x: x.default is not inspect.Parameter.empty)
 
     async def fn(**kw):
         if gated and (check_grant is None or check_grant(op["name"]) is not True):
             return error_envelope("unauthorized", "Explicit grant required")
-        if confirm_needed and kw.pop("confirm", False) is not True:
-            return error_envelope("invalid_argument", "Explicit confirmation required (confirm=true)")
         client = client_factory()
         if client is None:
             return error_envelope("not_configured", "No credentials configured for this vendor.")
@@ -193,8 +202,6 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             kwargs[EXTRA_PARAM["kwarg"]] = kw[EXTRA_PARAM["name"]]
         if op.get("scopes"):
             kwargs["scopes"] = op["scopes"]
-        if confirm_needed and op["method"] == "GET":  # GET-typed operation that changes state: client must not retry it
-            kwargs["side_effect"] = True
         if guard is not None and op.get("g"):
             kwargs["op"] = op
             kwargs["args"] = dict(kw)
@@ -222,12 +229,15 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             if getattr(exc, "_code", None) and callable(getattr(exc, "to_envelope", None)):
                 return exc.to_envelope()  # vendor error with an explicit, actionable code (e.g. delegation not configured)
             msg = str(exc)
-            if is_write:
+            refused = 400 <= st < 500 and st != 408  # the vendor said no, so nothing was changed
+            if is_write and getattr(exc, "write", False):
+                msg = getattr(exc, "message", msg)  # the client already says what is known about the outcome
+            elif is_write and not refused:
                 msg = "Could not confirm the change. Verify before retrying."
-            return error_envelope(code, msg, (not is_write) and (st in (0, 429) or st >= 500), st)
+            return error_envelope(code, msg, st == 429 or ((not is_write) and (st == 0 or st >= 500)), st)  # 429: not carried out, may be sent again
         if data is None:
             return json.dumps({"ok": True})
-        return render(data)
+        return render(data, frozenset(p["py"] for p in op["params"]))
 
     fn.__signature__ = inspect.Signature(sig, return_annotation=str)
     fn.__annotations__ = {q.name: q.annotation for q in sig} | {"return": str}  # fastmcp>=2 reads annotations, not __signature__
@@ -249,7 +259,7 @@ def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, 
     for op in OPS:
         if op["name"] in existing:
             continue
-        if op["cls"] not in served:
+        if op["cls"] not in served or op["name"] in NEVER_SERVED:
             continue
         if check_grant is None:
             continue  # all generated tools (reads too) are only registered behind the grant gate
@@ -257,8 +267,10 @@ def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, 
             continue  # guarded ops are never exposed without their guardrail hook (fail closed)
         gated = True
         meta = {"category": "generated", "tags": ["generated", op["cls"]], "requiresExplicitGrant": gated}
-        note = {"read": "", "restricted_read": " [sensitive data]", "write": " [write: needs confirm=true]",
-                "high_risk": " [high risk: needs confirm=true]"}[op["cls"]]
+        note = {"read": "", "restricted_read": " [sensitive data]", "write": " [changes data]",
+                "high_risk": " [high risk]"}[op["cls"]]
+        if op["name"] in NOTES:
+            note = " " + NOTES[op["name"]] + note
         if UNTESTED:
             note += " [not yet tested with a live account]"
         _add_tool(
@@ -270,4 +282,4 @@ def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, 
             meta=meta,
         )
     if check_grant is not None:
-        explicit.install(mcp, [op["name"] for op in OPS if op["name"] not in existing and op["cls"] in served])
+        explicit.install(mcp, [op["name"] for op in OPS if op["name"] not in existing and op["cls"] in served and op["name"] not in NEVER_SERVED])

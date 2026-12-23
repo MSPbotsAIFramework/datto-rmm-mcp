@@ -53,7 +53,10 @@ class DattoError(Exception):
     """``write`` marks a failed change: it is never reported as retryable. ``outcome_unknown`` means
     Datto may have carried it out all the same."""
 
-    def __init__(self, status_code: int, message: str, *, write: bool = False, outcome_unknown: bool = False):
+    def __init__(
+        self, status_code: int, message: str, *, write: bool = False, outcome_unknown: bool = False, retryable: bool = False
+    ):
+        self.retryable = retryable  # a refused write that is safe to send again (429: nothing was carried out)
         self.status_code = status_code
         self.message = message
         self.write = write
@@ -62,7 +65,7 @@ class DattoError(Exception):
 
     def to_envelope(self) -> str:
         code, retryable = _classify(self.status_code)
-        return error_envelope(code, self.message, retryable and not self.write)
+        return error_envelope(code, self.message, self.retryable or (retryable and not self.write))
 
 
 def _normalize_base_url(api_url: str) -> str:
@@ -190,7 +193,23 @@ class DattoClient:
         return await self._request(method, f"/api{path}", params=params, json_body=json_body)
 
     async def _request(self, method: str, path: str, params: dict | None = None, json_body: Any = None) -> Any:
-        token = await self._ensure_token()
+        try:
+            token = await self._ensure_token()
+        except DattoError as e:
+            if method == "GET":
+                raise
+            # The token request failed before the change was sent, so nothing was carried out.
+            if e.status_code == 429:
+                raise DattoError(
+                    429,
+                    "Datto RMM is rate limiting this account. The change was not carried out. "
+                    "Wait a moment and send it again.",
+                    write=True,
+                    retryable=True,
+                ) from e
+            raise DattoError(
+                e.status_code, f"{e.message}. The change was not sent.", write=True
+            ) from e
         url = f"{self._base_url}{path}"
         params = self._clean_params(params)
 
@@ -228,8 +247,19 @@ class DattoClient:
             if write and resp.status_code >= 300:
                 if resp.status_code < 400 or resp.status_code >= 500 or resp.status_code == 408:
                     raise self._write_error(resp.status_code, sent=True)
+                if resp.status_code == 429:
+                    raise DattoError(
+                        429,
+                        "Datto RMM is rate limiting this account. The change was not carried out. "
+                        "Wait a moment and send it again.",
+                        write=True,
+                        retryable=True,
+                    )
                 raise DattoError(resp.status_code, self._extract_error(resp), write=True)
             self._raise_for_status(resp)
+            if write and method == "POST" and resp.status_code == 200 and not resp.content:
+                # A create/overwrite normally answers with a body or 204; an empty 200 says nothing about the outcome.
+                raise self._write_error(200, sent=True)
             return self._parse_body(resp)
 
         # Unreachable in practice (loop always returns or raises above), but

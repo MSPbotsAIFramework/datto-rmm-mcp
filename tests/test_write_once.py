@@ -82,7 +82,7 @@ async def test_unclear_result_is_sent_once_and_says_so(upstream, tool, outcome):
 
 
 @pytest.mark.parametrize("tool", [RUN, RESOLVE], ids=["run", "resolve"])
-@pytest.mark.parametrize("outcome", [httpx.ConnectError, httpx.ConnectTimeout, 400, 401, 404, 409, 429])
+@pytest.mark.parametrize("outcome", [httpx.ConnectError, httpx.ConnectTimeout, 400, 401, 404, 409])
 @pytest.mark.asyncio
 async def test_refused_or_never_sent_is_not_called_unclear(upstream, tool, outcome):
     err = await upstream(tool, outcome)
@@ -97,3 +97,12 @@ async def test_reads_are_still_retried(upstream, outcome):
     err = await upstream(READ, outcome)
     assert len(upstream.sent) == api_client._MAX_RETRIES + 1
     assert err["retryable"] is True
+
+
+@pytest.mark.parametrize("tool", [RUN, RESOLVE], ids=["run", "resolve"])
+@pytest.mark.asyncio
+async def test_429_was_not_carried_out_and_may_be_sent_again(upstream, tool):
+    err = await upstream(tool, 429)
+    assert len(upstream.sent) == 1
+    assert err["retryable"] is True and err["code"] == "rate_limited"
+    assert "not carried out" in err["message"] and "send it again" in err["message"]
