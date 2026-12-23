@@ -1,6 +1,6 @@
 """What each generated write tool changes and whether it can be undone (checked against the Datto RMM API v3.1.0 spec).
 
-Appended to the tool description. Tools in NEVER_SERVED are not registered even if their class is served.
+Appended to the tool description. NEVER_SERVED is empty: tools that return a secret are served like any other, switched off by default.
 """
 
 NOTES = {
@@ -23,8 +23,20 @@ NOTES = {
 # Creates only add something; they are neither destructive nor safe to repeat.
 ADDITIVE = frozenset({"dattormm_create", "dattormm_create_site_variable", "dattormm_create_account_variable"})
 NOT_IDEMPOTENT = frozenset({"dattormm_patch_now"})
-# The response carries a new secret in plain text and the call locks this connection out: never offered.
-NEVER_SERVED = frozenset({"dattormm_reset_api_keys"})
+# Returns a new API key and secret in plain text; only this tool's answer carries them (never logged, never in errors).
+PLAIN_SECRET_TOOLS = frozenset({"dattormm_reset_api_keys"})
+NEVER_SERVED = frozenset()
+MASKED = ("masked", "value")
+WRITE_KWARGS = {"empty_200_unknown": True}
+
+
+def describe(op):
+    if op["name"] == "dattormm_reset_api_keys":
+        return ("Returns a password / secret in plain text: the new API access key and secret key of the calling user. "
+                "Resets them, so the old pair stops working at once, including the one this connection uses.")
+    return op["summary"]
+
+
 # POST updates that replace stored values (the old ones are not kept).
 OVERWRITES = frozenset({
     "dattormm_update", "dattormm_update_proxy", "dattormm_set_udf_fields_1", "dattormm_set_warranty_data",

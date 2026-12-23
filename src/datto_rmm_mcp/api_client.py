@@ -54,9 +54,9 @@ class DattoError(Exception):
     Datto may have carried it out all the same."""
 
     def __init__(
-        self, status_code: int, message: str, *, write: bool = False, outcome_unknown: bool = False, retryable: bool = False
+        self, status_code: int, message: str, *, write: bool = False, outcome_unknown: bool = False, retryable: bool | None = None
     ):
-        self.retryable = retryable  # a refused write that is safe to send again (429: nothing was carried out)
+        self.retryable = retryable  # None: decided by the status; True: a refused write that is safe to send again (429: nothing was carried out)
         self.status_code = status_code
         self.message = message
         self.write = write
@@ -65,7 +65,7 @@ class DattoError(Exception):
 
     def to_envelope(self) -> str:
         code, retryable = _classify(self.status_code)
-        return error_envelope(code, self.message, self.retryable or (retryable and not self.write))
+        return error_envelope(code, self.message, bool(self.retryable) or (retryable and not self.write))
 
 
 def _normalize_base_url(api_url: str) -> str:
