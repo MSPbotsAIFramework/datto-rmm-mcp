@@ -217,7 +217,7 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             else:
                 kwargs.update(content=body, content_type=b["ct"])
         try:
-            data = await client.request(op["method"], path, **kwargs)
+            data = await client.request(op["method"], path, empty_200_unknown=True, **kwargs)
         except httpx.HTTPError:
             return error_envelope("upstream_error", "Network error calling the vendor API.", not is_write)
         except Exception as exc:  # vendor client errors carry status_code
