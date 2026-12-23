@@ -167,7 +167,7 @@ async def test_tool(name):
     app = _app()
     with respx.mock(assert_all_called=True) as mock:
         route = mock.route(method=op["method"], path=_expected_path(op)).mock(
-            return_value=httpx.Response(200, json={"a": [1], "b": None, "c": "", "d": {}}))
+            return_value=httpx.Response(200, json={"a": [1], "b": None, "c": "", "d": {}, **({"uid": "S1"} if name == "dattormm_create" else {})}))
         out = _text(await app.call_tool(name, _args(op)))
         req = route.calls.last.request
     assert req.method == op["method"]
@@ -205,7 +205,7 @@ async def test_tool(name):
             assert req.content == b.encode()
     else:
         assert not req.content
-    assert json.loads(out) == {"a": [1]}  # nulls / empty values trimmed
+    assert json.loads(out) == {"a": [1], **({"uid": "S1"} if name == "dattormm_create" else {})}  # nulls / empty values trimmed
 
 
 @pytest.mark.asyncio

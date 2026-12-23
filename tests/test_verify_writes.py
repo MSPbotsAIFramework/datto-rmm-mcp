@@ -11,7 +11,7 @@ from datto_rmm_mcp.api_client import DattoClient
 from datto_rmm_mcp.config import Settings
 from datto_rmm_mcp.server import create_mcp_server
 from datto_rmm_mcp.tools import explicit, generated
-from datto_rmm_mcp.tools.generated_notes import NEVER_SERVED
+from datto_rmm_mcp.tools.generated_notes import NEVER_SERVED, PLAIN_SECRET_TOOLS
 from datto_rmm_mcp.tools.generated_ops import OPS
 
 ALL = ("read", "restricted_read", "write", "high_risk")
@@ -180,6 +180,8 @@ async def test_write_responses_do_not_echo_secrets():
     row = {"uid": "s", "proxySettings": {"password": "PW"}, "udf": {"udf1": "U1"}, "webRemoteUrl": "https://R",
            "apiSecretKey": "SK"}
     for op in WRITES:
+        if op["name"] in PLAIN_SECRET_TOOLS:  # the one tool whose answer is the secret; see test_plain_secret.py
+            continue
         call, _, _ = _harness(lambda r: httpx.Response(200, json=row))
         out = await call(op["name"], _args(op))
         assert not any(s in out for s in ("PW", "U1", "https://R", "SK")), op["name"]
@@ -263,8 +265,10 @@ def test_only_header_value_1_opens(rpc, val):
     assert not [r for r in rpc.sent if "/api/" in r.url.path]
 
 
-def test_reset_keys_unreachable_even_with_header(rpc):
+def test_reset_keys_needs_the_header(rpc):
     h = {explicit.HEADER: "1"}
-    assert "dattormm_reset_api_keys" not in {t["name"] for t in rpc("tools/list", headers=h)["tools"]}
-    res = rpc("tools/call", {"name": "dattormm_reset_api_keys", "arguments": {}}, headers=h)
-    assert res["isError"] and not [r for r in rpc.sent if "resetApiKeys" in r.url.path]
+    assert "dattormm_reset_api_keys" not in {t["name"] for t in rpc("tools/list")["tools"]}
+    assert "dattormm_reset_api_keys" in {t["name"] for t in rpc("tools/list", headers=h)["tools"]}
+    res = rpc("tools/call", {"name": "dattormm_reset_api_keys", "arguments": {}})
+    assert res["isError"] and "Unknown tool" in res["content"][0]["text"]
+    assert not [r for r in rpc.sent if "resetApiKeys" in r.url.path]

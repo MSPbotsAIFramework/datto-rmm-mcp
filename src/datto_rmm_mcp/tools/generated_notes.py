@@ -42,3 +42,6 @@ OVERWRITES = frozenset({
     "dattormm_update", "dattormm_update_proxy", "dattormm_set_udf_fields_1", "dattormm_set_warranty_data",
     "dattormm_update_site_variable", "dattormm_update_account_variable",
 })
+# A site create answered without the new site's uid is no confirmation.
+ACK_ID = frozenset({"dattormm_create"})
+ACK_KEY = "uid"

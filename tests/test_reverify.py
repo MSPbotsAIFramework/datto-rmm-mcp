@@ -234,14 +234,19 @@ async def test_post_empty_200_unknown_204_ok(op):
 @pytest.mark.parametrize("op", NOT_POST, ids=lambda o: o["name"])
 async def test_put_delete_empty_200_still_ok(op):
     call, _, _ = _harness(lambda r: httpx.Response(200))
-    assert json.loads(await call(op["name"], _args(op))) == {"ok": True}
+    out = json.loads(await call(op["name"], _args(op)))
+    if op["name"] == "dattormm_create":  # no uid of the new site: not a confirmation
+        assert out["error"]["retryable"] is False and "may already" in out["error"]["message"]
+    else:
+        assert out == {"ok": True}
 
 
 @pytest.mark.asyncio
 async def test_empty_200_does_not_alter_reads():
     for name in ("dattormm_get_sites", "dattormm_get_site", "dattormm_get_device_audit"):
         call, _, _ = _harness(lambda r: httpx.Response(200))
-        assert json.loads(await call(name, _args(BY[name]))) == {"ok": True}
+        out = json.loads(await call(name, _args(BY[name])))
+        assert out["empty"] is True and "error" not in out  # a read with no content is reported as empty, not as an error
 
 
 @pytest.mark.asyncio
@@ -274,13 +279,14 @@ def _dump(root):
 
 def test_tools_list_identical_to_632406d():
     old, new = _dump(OLD), _dump(NEW)
-    assert old == new
+    assert old and all(t in new for t in old)  # every old tool: same name, description, parameters, annotations, meta
+    assert {t[0] for t in new} - {t[0] for t in old} >= {o["name"] for o in OPS if o["cls"] != "read"}
 
 
-def test_served_is_read_only_and_new_tools_gated():
-    assert generated.SERVED == ("read",)
+def test_all_classes_served_and_every_new_tool_gated():
+    assert generated.SERVED == ALL
     _, _, mcp = _harness(lambda r: httpx.Response(200), served=generated.SERVED)
     names = {t.name for t in mcp._tool_manager.list_tools()}
-    assert names and all(BY[n]["cls"] == "read" for n in names)
+    assert names == {o["name"] for o in OPS}
     for t in mcp._tool_manager.list_tools():
         assert t.meta["requiresExplicitGrant"] is True

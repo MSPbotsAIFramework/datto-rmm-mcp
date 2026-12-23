@@ -1,8 +1,8 @@
 # Copyright 2026 MSPbots.ai
 # SPDX-License-Identifier: Apache-2.0
-"""Write, delete and restricted-read generated tools (not served yet): each is checked against the rules every tool obeys.
+"""Write, delete and restricted-read generated tools: each is checked against the rules every tool obeys.
 
-The vendor is a httpx.MockTransport; nothing here is registered by default (SERVED stays ("read",))."""
+The vendor is a httpx.MockTransport."""
 import json
 
 import httpx
@@ -68,16 +68,16 @@ def _no_sleep(monkeypatch):
     monkeypatch.setattr(api_client.asyncio, "sleep", fast)
 
 
-def test_served_still_read_only_and_reset_keys_never():
-    assert generated.SERVED == ("read",)
-    assert "dattormm_reset_api_keys" in NEVER_SERVED
+def test_all_classes_served_and_reset_keys_registered():
+    assert generated.SERVED == ALL
+    assert not NEVER_SERVED
     _, _, mcp = _harness(lambda r: httpx.Response(200))
-    assert "dattormm_reset_api_keys" not in {t.name for t in mcp._tool_manager.list_tools()}
+    assert "dattormm_reset_api_keys" in {t.name for t in mcp._tool_manager.list_tools()}
 
 
 def test_counts():
-    assert (len([o for o in WRITES if o["method"] != "DELETE"]), len(DELETES), len(RESTRICTED)) == (11, 3, 22)
-    assert len(WRITES) == 14 and len(OPS) == 54
+    assert (len([o for o in WRITES if o["method"] != "DELETE"]), len(DELETES), len(RESTRICTED)) == (12, 3, 22)
+    assert len(WRITES) == 15 and len(OPS) == 54
 
 
 def test_no_confirm_and_descriptions_say_what_changes():
@@ -102,9 +102,10 @@ def test_no_confirm_and_descriptions_say_what_changes():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("op", WRITES, ids=lambda o: o["name"])
 async def test_runs_without_confirm_and_sends_once(op):
-    call, sent, _ = _harness(lambda r: httpx.Response(200, json={"id": 1}))
+    body = {"id": 1, "uid": "S1"}  # a site create is only confirmed by the new site's uid
+    call, sent, _ = _harness(lambda r: httpx.Response(200, json=body))
     out = json.loads(await call(op["name"], _args(op)))
-    assert out == {"id": 1} and len(sent) == 1 and sent[0].method == op["method"]
+    assert out == body and len(sent) == 1 and sent[0].method == op["method"]
     assert sent[0].url.path.startswith("/api/v")
 
 
@@ -208,7 +209,6 @@ async def test_restricted_reads_hold_back_remote_links_and_udfs(op):
 
 @pytest.fixture
 def rpc(monkeypatch):
-    monkeypatch.setattr(generated.register, "__kwdefaults__", {**generated.register.__kwdefaults__, "served": ALL})
     sent = []
 
     async def send(client, request, **kw):
@@ -247,5 +247,5 @@ def test_off_by_default_even_if_served(rpc):
         assert res["isError"] and "Unknown tool" in res["content"][0]["text"]
     assert not rpc.sent
     opened = {t["name"]: t for t in rpc("tools/list", headers={explicit.HEADER: "1"})["tools"]}
-    assert names <= set(opened) and "dattormm_reset_api_keys" not in opened
+    assert names <= set(opened) and "dattormm_reset_api_keys" in opened
     assert all(opened[n]["_meta"][explicit.MARK] is True for n in names)
