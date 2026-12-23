@@ -191,7 +191,10 @@ class DattoClient:
         for attempt in range(retries + 1):
             try:
                 async with self._http() as client:
-                    resp = await client.request(method, url, headers=headers, params=params, json=json_body)
+                    # Following a redirect would send the change again.
+                    resp = await client.request(
+                        method, url, headers=headers, params=params, json=json_body, follow_redirects=not write
+                    )
             except httpx.RequestError as e:
                 last_exc = e
                 if attempt < retries:
@@ -206,8 +209,8 @@ class DattoClient:
                 await asyncio.sleep(delay)
                 continue
 
-            if write and resp.status_code >= 400:
-                if resp.status_code >= 500 or resp.status_code == 408:
+            if write and resp.status_code >= 300:
+                if resp.status_code < 400 or resp.status_code >= 500 or resp.status_code == 408:
                     raise self._write_error(resp.status_code, sent=True)
                 raise DattoError(resp.status_code, self._extract_error(resp), write=True)
             self._raise_for_status(resp)
@@ -225,7 +228,7 @@ class DattoClient:
             return DattoError(0, "Could not connect to Datto RMM. The request was not sent.", write=True)
         what = f"Datto RMM answered HTTP {status_code}" if status_code else "Datto RMM did not answer"
         return DattoError(
-            status_code,
+            status_code if status_code >= 500 else 0,  # never filed as a bad argument
             f"Result unknown: {what}. The change may already have been carried out. "
             "Check in Datto RMM first; do not run it again before that.",
             write=True,
