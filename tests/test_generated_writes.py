@@ -162,11 +162,19 @@ async def test_connect_failure_says_not_sent(outcome):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("status", [200, 204])
-async def test_empty_success_is_ok(status):
+async def test_empty_204_is_ok():
+    op = BY["dattormm_delete_account_variable"]
+    call, sent, _ = _harness(lambda r: httpx.Response(204))
+    assert json.loads(await call(op["name"], _args(op))) == {"ok": True} and len(sent) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [200, 201, 202])
+async def test_empty_200_201_202_is_unknown(status):
     op = BY["dattormm_delete_account_variable"]
     call, sent, _ = _harness(lambda r: httpx.Response(status))
-    assert json.loads(await call(op["name"], _args(op))) == {"ok": True} and len(sent) == 1
+    err = json.loads(await call(op["name"], _args(op)))["error"]
+    assert "Result unknown" in err["message"] and err["retryable"] is False and len(sent) == 1
 
 
 @pytest.mark.asyncio

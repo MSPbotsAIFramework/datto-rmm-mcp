@@ -187,7 +187,7 @@ class DattoClient:
         content: str | None = None,
         content_type: str | None = None,
         multipart_body: dict | None = None,
-        empty_200_unknown: bool = False,
+        empty_200_unknown: bool = True,
     ) -> Any:
         """Generic call for spec-generated tools (`path` is the OpenAPI path, e.g. /v2/site -> /api/v2/site).
         Only GET is retried; writes are sent once so a 5xx can never duplicate a change."""
@@ -197,7 +197,7 @@ class DattoClient:
 
     async def _request(
         self, method: str, path: str, params: dict | None = None, json_body: Any = None,
-        empty_200_unknown: bool = False,
+        empty_200_unknown: bool = True,
     ) -> Any:
         try:
             token = await self._ensure_token()
@@ -263,8 +263,8 @@ class DattoClient:
                     )
                 raise DattoError(resp.status_code, self._extract_error(resp), write=True)
             self._raise_for_status(resp)
-            if empty_200_unknown and write and method == "POST" and resp.status_code == 200 and not resp.content:
-                # A create/overwrite normally answers with a body or 204; an empty 200 says nothing about the outcome.
+            if empty_200_unknown and write and resp.status_code in (200, 201, 202) and not resp.content:
+                # A change normally answers with a body or a real 204; an empty 200/201/202 says nothing about the outcome.
                 raise self._write_error(200, sent=True)
             return self._parse_body(resp)
 

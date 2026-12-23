@@ -232,13 +232,14 @@ async def test_post_empty_200_unknown_204_ok(op):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("op", NOT_POST, ids=lambda o: o["name"])
-async def test_put_delete_empty_200_still_ok(op):
+async def test_put_delete_empty_200_unknown_204_ok(op):
     call, _, _ = _harness(lambda r: httpx.Response(200))
     out = json.loads(await call(op["name"], _args(op)))
-    if op["name"] == "dattormm_create":  # no uid of the new site: not a confirmation
-        assert out["error"]["retryable"] is False and "may already" in out["error"]["message"]
-    else:
-        assert out == {"ok": True}
+    assert out["error"]["retryable"] is False and "may already" in out["error"]["message"]
+    if op["name"] == "dattormm_create":  # no uid of the new site: a 204 is no confirmation either
+        return
+    call, _, _ = _harness(lambda r: httpx.Response(204))
+    assert json.loads(await call(op["name"], _args(op))) == {"ok": True}
 
 
 @pytest.mark.asyncio
@@ -251,7 +252,7 @@ async def test_empty_200_does_not_alter_reads():
 
 @pytest.mark.asyncio
 async def test_old_post_tool_resolve_alert_empty_200():
-    """Old tool dattormm_resolve_alert POSTs; a plain empty 200 must not become an error (old behaviour: success)."""
+    """Old tool dattormm_resolve_alert POSTs; an empty 200 is no confirmation: result unknown, not retryable."""
     sent = []
 
     def handler(r):
@@ -268,7 +269,8 @@ async def test_old_post_tool_resolve_alert_empty_200():
     res = await m.call_tool("dattormm_resolve_alert", {"alert_uid": "a", "confirm": True})
     blocks = res[0] if isinstance(res, tuple) else res
     out = blocks[0].text
-    assert "error" not in out, out
+    err = json.loads(out)["error"]
+    assert err["retryable"] is False and "Result unknown" in err["message"]
 
 
 # ---- tools/list vs 632406d
