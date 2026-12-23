@@ -234,3 +234,22 @@ def test_other_tools_over_http_never_show_keys(rpc):
     res = rpc("tools/call", {"name": "dattormm_get_user_account", "arguments": {}}, headers=OPEN)
     text = res["content"][0]["text"]
     assert not any(s in text for s in LEAKS)
+
+
+@pytest.mark.asyncio
+async def test_long_secret_kept_whole_but_other_tools_cut_at_600():
+    long = "T" * 1500
+    call, _, _ = _harness(lambda r: httpx.Response(200, json={"apiAccessKey": long, "apiSecretKey": "https://s.example/dl?sig=" + long}))
+    out = json.loads(await call(NAME, {}))
+    assert out["apiAccessKey"] == long and out["apiSecretKey"].endswith(long)
+    assert not generated._FULL.get()
+    call2, _, _ = _harness(lambda r: httpx.Response(200, json={"version": long}))
+    normal = json.loads(await call2("dattormm_get_status", {}))
+    assert normal["version"] == "T" * generated.MAX_STR + "…"
+    assert json.loads(generated.render({"name": long}))["name"] == "T" * generated.MAX_STR + "…"
+    assert json.loads(generated.render({"name": long}, full=True))["name"] == long
+
+
+def test_total_cap_still_says_so_for_secret_tools():
+    out = json.loads(generated.render({"a": "x" * 20000, "b": "y" * 20000}, full=True))
+    assert out["truncated"] is True and str(generated.MAX_CHARS) in out["note"]

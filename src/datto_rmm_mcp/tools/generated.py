@@ -9,6 +9,7 @@ reported as it is known: not carried out (429), refused with the vendor's reason
 Vendor specifics live behind hooks: guard, shape, EXTRA_PARAM and the optional names in generated_ops.py or
 generated_notes.py (see _hook). Responses are trimmed.
 """
+import contextvars
 import inspect
 import json
 import re
@@ -97,6 +98,8 @@ NOT_RUN = "Not carried out: the vendor is rate limiting (HTTP 429). Nothing was 
 MAX_CHARS = 24000
 MAX_ITEMS = 50
 MAX_STR = 600
+# set only while a PLAIN_SECRET_TOOLS answer renders: its strings (tokens, presigned links) are kept whole
+_FULL: contextvars.ContextVar[bool] = contextvars.ContextVar("full_strings", default=False)
 _PY = {"string": str, "integer": int, "number": float, "boolean": bool, "object": dict[str, Any]}
 
 
@@ -259,7 +262,7 @@ def slim(o: Any, depth: int = 0, refs: frozenset = frozenset(), traits: bool = F
         if len(o) > MAX_ITEMS:
             items.append({"_truncated": f"{len(o) - MAX_ITEMS} more items omitted; {hint or _more_hint()}"})
         return items
-    if isinstance(o, str) and len(o) > MAX_STR:
+    if isinstance(o, str) and len(o) > MAX_STR and not _FULL.get():
         return o[:MAX_STR] + "…"
     return o
 
@@ -291,12 +294,16 @@ def _no_file_bodies(o: Any) -> Any:
     return o
 
 
-def render(data: Any, params: frozenset = frozenset(), strict: bool = True) -> str:
+def render(data: Any, params: frozenset = frozenset(), strict: bool = True, full: bool = False) -> str:
     hint = _more_hint(params)
     refs = frozenset(_refs(data, set())) if strict else frozenset()
-    text = json.dumps(slim(data, refs=refs, strict=strict, hint=hint), ensure_ascii=False, separators=(",", ":"))
+    token = _FULL.set(full)
+    try:
+        text = json.dumps(slim(data, refs=refs, strict=strict, hint=hint), ensure_ascii=False, separators=(",", ":"))
+    finally:
+        _FULL.reset(token)
     if len(text) > MAX_CHARS:
-        text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS], "note": f"Cut at the size limit; {hint}."}, ensure_ascii=False)
+        text = json.dumps({"truncated": True, "partial": text[:MAX_CHARS], "note": f"Cut at the size limit of {MAX_CHARS} characters; {hint}."}, ensure_ascii=False)
     return text
 
 
@@ -490,7 +497,7 @@ def _build_fn(op, client_factory, check_grant, guard=None, shape=None):
         if op["cls"] == "restricted_read" and FILE_BODY_KEYS:
             data = _no_file_bodies(data)
         text = shape(op, kw, data) if shape is not None else None  # vendor-specific paging
-        return render(data, frozenset(p["py"] for p in op["params"]), strict=not ((DROP_STRICT_ONLY and op["cls"] == "read") or op["name"] in PLAIN_SECRET_TOOLS)) if text is None else text
+        return render(data, frozenset(p["py"] for p in op["params"]), strict=not ((DROP_STRICT_ONLY and op["cls"] == "read") or op["name"] in PLAIN_SECRET_TOOLS), full=op["name"] in PLAIN_SECRET_TOOLS) if text is None else text
 
     fn.__signature__ = inspect.Signature(sig, return_annotation=str)
     fn.__annotations__ = {q.name: q.annotation for q in sig} | {"return": str}  # fastmcp>=2 reads annotations, not __signature__
