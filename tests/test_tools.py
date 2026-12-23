@@ -36,8 +36,14 @@ EXPECTED_TOOLS = {
 async def test_tools_list_snapshot():
     mcp = create_mcp_server(Settings())
     tools = await mcp.list_tools()
+    from datto_rmm_mcp.tools.generated_ops import OPS
+
+    generated = {o["name"] for o in OPS}
     names = {t.name for t in tools}
-    assert names == set(EXPECTED_TOOLS), f"unexpected tool set: {names}"
+    assert names - generated == set(EXPECTED_TOOLS), f"unexpected tool set: {names - generated}"
+    assert not (names & generated)  # generated tools are default-off (need check_grant)
+    names -= generated
+    tools = [t for t in tools if t.name not in generated]
 
     by_name = {t.name: t for t in tools}
     # dattormm_run_component is the sole exception to the SOP's 500-char

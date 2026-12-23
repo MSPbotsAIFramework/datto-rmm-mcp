@@ -173,6 +173,22 @@ class DattoClient:
     async def post(self, path: str, json_body: Any = None) -> Any:
         return await self._request("POST", path, json_body=json_body)
 
+    async def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: dict | None = None,
+        json_body: Any = None,
+        form_body: dict | None = None,
+        content: str | None = None,
+        content_type: str | None = None,
+        multipart_body: dict | None = None,
+    ) -> Any:
+        """Generic call for spec-generated tools (`path` is the OpenAPI path, e.g. /v2/site -> /api/v2/site).
+        Only GET is retried; writes are sent once so a 5xx can never duplicate a change."""
+        return await self._request(method, f"/api{path}", params=params, json_body=json_body)
+
     async def _request(self, method: str, path: str, params: dict | None = None, json_body: Any = None) -> Any:
         token = await self._ensure_token()
         url = f"{self._base_url}{path}"
