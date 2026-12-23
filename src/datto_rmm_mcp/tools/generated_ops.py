@@ -1,5 +1,7 @@
 """Generated from the vendor OpenAPI spec by t725 gen_tools.py. Do not edit by hand."""
 SPEC_VERSION = '3.1.0'
+# Response keys removed wherever they occur: links that open a session, free fields that hold secrets, billing contacts (T-725 review).
+DROP_FIELDS = ('webRemoteUrl', 'udf', 'udfs', 'bilingEmail', 'billingEmail')
 OPS = [{'name': 'dattormm_create',
   'method': 'PUT',
   'path': '/v2/site',
@@ -1036,7 +1038,7 @@ OPS = [{'name': 'dattormm_create',
  {'name': 'dattormm_get_alert_b8afe3',
   'method': 'GET',
   'path': '/v2/alert/{alertUid}',
-  'cls': 'read',
+  'cls': 'restricted_read',
   'summary': 'Fetches data of the alert identified by the given alert Uid.',
   'params': [{'py': 'alert_uid',
               'wire': 'alertUid',
