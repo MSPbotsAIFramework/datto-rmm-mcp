@@ -32,4 +32,4 @@ def test_untested_tools_say_so():
 
 
 def test_remote_session_link_and_user_defined_fields_are_dropped():
-    assert {"webremoteurl", "udf", "udfs", "bilingemail"} <= generated.DROP_FIELDS
+    assert {"webremoteurl", "udf", "udfs", "bilingemail", "createdby", "updatedby"} <= generated.DROP_FIELDS

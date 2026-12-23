@@ -1,7 +1,9 @@
 """Generated from the vendor OpenAPI spec by t725 gen_tools.py. Do not edit by hand."""
 SPEC_VERSION = '3.1.0'
-# Response keys removed wherever they occur: links that open a session, free fields that hold secrets, billing contacts (T-725 review).
-DROP_FIELDS = ('webRemoteUrl', 'udf', 'udfs', 'bilingEmail', 'billingEmail')
+# Response keys removed wherever they occur: links that open a session, free fields that hold secrets, billing contacts, names of people (T-725 review).
+DROP_FIELDS = ('webRemoteUrl', 'udf', 'udfs', 'bilingEmail', 'billingEmail', 'createdBy', 'updatedBy')
+# No live vendor account has called these tools yet; their descriptions say so. Set to False once they have been tested.
+UNTESTED = True
 OPS = [{'name': 'dattormm_create',
   'method': 'PUT',
   'path': '/v2/site',
