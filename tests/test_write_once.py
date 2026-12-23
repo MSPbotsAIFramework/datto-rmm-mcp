@@ -33,7 +33,9 @@ def upstream(monkeypatch):
             sent.append(request)
             if isinstance(outcome, type):
                 raise outcome("boom", request=request)
-            return httpx.Response(outcome, json={"message": "vendor text"})
+            return httpx.Response(
+                outcome, json={"message": "vendor text"}, headers={"Location": "https://y.example/moved"}
+            )
 
         client = DattoClient("k", "s", "https://x.example", transport=httpx.MockTransport(handler))
         mcp = _server_with(client)
@@ -55,7 +57,20 @@ def _server_with(client):
 @pytest.mark.parametrize("tool", [RUN, RESOLVE], ids=["run", "resolve"])
 @pytest.mark.parametrize(
     "outcome",
-    [500, 502, 503, 504, 408, httpx.ReadTimeout, httpx.WriteTimeout, httpx.ReadError, httpx.RemoteProtocolError],
+    [
+        302,
+        307,
+        308,
+        500,
+        502,
+        503,
+        504,
+        408,
+        httpx.ReadTimeout,
+        httpx.WriteTimeout,
+        httpx.ReadError,
+        httpx.RemoteProtocolError,
+    ],
 )
 @pytest.mark.asyncio
 async def test_unclear_result_is_sent_once_and_says_so(upstream, tool, outcome):
